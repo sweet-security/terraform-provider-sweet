@@ -123,7 +123,11 @@ func (r *AwsAccountResource) Read(ctx context.Context, req resource.ReadRequest,
 	}
 	data.AccountId = types.StringValue(accountRes.AccountId)
 	data.RoleArn = types.StringValue(accountRes.RoleArn)
-	data.ExternalId = types.StringValue(accountRes.ExternalId)
+	if accountRes.ExternalId == "" {
+		data.ExternalId = types.StringNull()
+	} else {
+		data.ExternalId = types.StringValue(accountRes.ExternalId)
+	}
 	regionsList, diags := types.ListValueFrom(ctx, types.StringType, accountRes.Regions)
 	if diags.HasError() {
 		resp.Diagnostics.AddError("Cannot read regions", fmt.Sprintf("Cannot read regions: %s", accountRes.Regions))

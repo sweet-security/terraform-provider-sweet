@@ -113,11 +113,13 @@ func (r *ApiKeyResource) Create(ctx context.Context, req resource.CreateRequest,
 	data.ApiKey = types.StringValue(res.ApiKey)
 	data.Secret = types.StringValue(res.Secret)
 	data.Description = types.StringValue(res.Description)
-	rolesList, diags := types.ListValueFrom(ctx, types.StringType, res.Roles)
-	if diags.HasError() {
-		resp.Diagnostics.AddError("Cannot read roles", fmt.Sprintf("Cannot read roles: %s", res.Roles))
+	if len(roles) > 0 {
+		rolesList, diags := types.ListValueFrom(ctx, types.StringType, res.Roles)
+		if diags.HasError() {
+			resp.Diagnostics.AddError("Cannot read roles", fmt.Sprintf("Cannot read roles: %s", res.Roles))
+		}
+		data.Roles = rolesList
 	}
-	data.Roles = rolesList
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

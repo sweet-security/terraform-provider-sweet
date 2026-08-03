@@ -130,7 +130,11 @@ func (r *AwsOrganizationResource) Read(ctx context.Context, req resource.ReadReq
 	data.AccountId = types.StringValue(organizationRes.AccountId)
 	data.RoleArn = types.StringValue(organizationRes.RoleArn)
 	data.RoleNameParameterArn = types.StringValue(organizationRes.RoleNameParameterArn)
-	data.ExternalId = types.StringValue(organizationRes.ExternalId)
+	if organizationRes.ExternalId == "" {
+		data.ExternalId = types.StringNull()
+	} else {
+		data.ExternalId = types.StringValue(organizationRes.ExternalId)
+	}
 	regionsList, diags := types.ListValueFrom(ctx, types.StringType, organizationRes.Regions)
 	if diags.HasError() {
 		resp.Diagnostics.AddError("Cannot read regions", fmt.Sprintf("Cannot read regions: %s", organizationRes.Regions))

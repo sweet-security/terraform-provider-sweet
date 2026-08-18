@@ -28,6 +28,10 @@ provider "sweet" {
 
 resource "sweet_api_key" "example" {
   description = "key for sensor installation with only ingestion permissions"
+
+  # Optional: rotate the key after N days. Once the key is older than expiration_days,
+  # the next `terraform apply` mints a fresh key (the old key is left untouched).
+  expiration_days = 90
 }
 ```
 
@@ -40,9 +44,11 @@ resource "sweet_api_key" "example" {
 
 ### Optional
 
+- `expiration_days` (Number) Rotate the key after this many days. Once the key is older than expiration_days, the next `terraform apply` mints a fresh key (the old key is left untouched, not deleted). Omit to disable rotation.
 - `roles` (List of String) Attach Roles
 
 ### Read-Only
 
 - `api_key` (String, Sensitive) Api Key
+- `created_at` (String) RFC3339 timestamp of when this key was minted (drives expiration_days rotation).
 - `secret` (String, Sensitive) Api Secret

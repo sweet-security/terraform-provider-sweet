@@ -3,6 +3,7 @@ package provider
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -26,10 +27,12 @@ type ApiKeyResource struct {
 }
 
 type ApiKeyResourceModel struct {
-	ApiKey      types.String `tfsdk:"api_key"`
-	Secret      types.String `tfsdk:"secret"`
-	Description types.String `tfsdk:"description"`
-	Roles       types.List   `tfsdk:"roles"`
+	ApiKey         types.String `tfsdk:"api_key"`
+	Secret         types.String `tfsdk:"secret"`
+	Description    types.String `tfsdk:"description"`
+	Roles          types.List   `tfsdk:"roles"`
+	ExpirationDays types.Int64  `tfsdk:"expiration_days"`
+	CreatedAt      types.String `tfsdk:"created_at"`
 }
 
 func (r *ApiKeyResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -64,6 +67,19 @@ func (r *ApiKeyResource) Schema(ctx context.Context, req resource.SchemaRequest,
 				ElementType:         types.StringType,
 				PlanModifiers: []planmodifier.List{
 					listplanmodifier.RequiresReplace(),
+				},
+			},
+			"expiration_days": schema.Int64Attribute{
+				MarkdownDescription: "Rotate the key after this many days. Once the key is older than " +
+					"expiration_days, the next `terraform apply` mints a fresh key (the old key is left " +
+					"untouched, not deleted). Omit to disable rotation.",
+				Optional: true,
+			},
+			"created_at": schema.StringAttribute{
+				MarkdownDescription: "RFC3339 timestamp of when this key was minted (drives expiration_days rotation).",
+				Computed:            true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
 				},
 			},
 		},
@@ -113,6 +129,7 @@ func (r *ApiKeyResource) Create(ctx context.Context, req resource.CreateRequest,
 	data.ApiKey = types.StringValue(res.ApiKey)
 	data.Secret = types.StringValue(res.Secret)
 	data.Description = types.StringValue(res.Description)
+	data.CreatedAt = types.StringValue(time.Now().UTC().Format(time.RFC3339))
 	if len(roles) > 0 {
 		rolesList, diags := types.ListValueFrom(ctx, types.StringType, res.Roles)
 		if diags.HasError() {
@@ -131,6 +148,19 @@ func (r *ApiKeyResource) Read(ctx context.Context, req resource.ReadRequest, res
 
 	if resp.Diagnostics.HasError() {
 		return
+	}
+
+	// Rotation: once the key is older than expiration_days, drop it from state so the next apply
+	// mints a fresh key. The old key is left untouched in the backend (no delete/invalidation).
+	if !data.ExpirationDays.IsNull() && data.ExpirationDays.ValueInt64() > 0 && !data.CreatedAt.IsNull() {
+		created, err := time.Parse(time.RFC3339, data.CreatedAt.ValueString())
+		if err == nil {
+			expiry := created.AddDate(0, 0, int(data.ExpirationDays.ValueInt64()))
+			if time.Now().UTC().After(expiry) {
+				resp.State.RemoveResource(ctx)
+				return
+			}
+		}
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

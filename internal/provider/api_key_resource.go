@@ -155,7 +155,7 @@ func (r *ApiKeyResource) Read(ctx context.Context, req resource.ReadRequest, res
 		data.CreatedAt = types.StringValue(time.Now().UTC().Format(time.RFC3339))
 	}
 
-	if !data.ExpirationDays.IsNull() && data.ExpirationDays.ValueInt64() > 0 && !data.CreatedAt.IsNull() {
+	if !data.ExpirationDays.IsNull() && data.ExpirationDays.ValueInt64() > 0 {
 		created, err := time.Parse(time.RFC3339, data.CreatedAt.ValueString())
 		if err == nil {
 			expiry := created.AddDate(0, 0, int(data.ExpirationDays.ValueInt64()))

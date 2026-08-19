@@ -76,8 +76,9 @@ func (r *ApiKeyResource) Schema(ctx context.Context, req resource.SchemaRequest,
 				Optional: true,
 			},
 			"created_at": schema.StringAttribute{
-				MarkdownDescription: "RFC3339 timestamp of when this key was minted (drives expiration_days rotation).",
-				Computed:            true,
+				MarkdownDescription: "RFC3339 timestamp of when this key was minted (drives expiration_days rotation). " +
+					"Keys that predate this attribute are stamped with the time of the first apply that refreshes them.",
+				Computed: true,
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.UseStateForUnknown(),
 				},
@@ -150,8 +151,10 @@ func (r *ApiKeyResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	// Rotation: once the key is older than expiration_days, drop it from state so the next apply
-	// mints a fresh key. The old key is left untouched in the backend (no delete/invalidation).
+	if data.CreatedAt.IsNull() || data.CreatedAt.ValueString() == "" {
+		data.CreatedAt = types.StringValue(time.Now().UTC().Format(time.RFC3339))
+	}
+
 	if !data.ExpirationDays.IsNull() && data.ExpirationDays.ValueInt64() > 0 && !data.CreatedAt.IsNull() {
 		created, err := time.Parse(time.RFC3339, data.CreatedAt.ValueString())
 		if err == nil {

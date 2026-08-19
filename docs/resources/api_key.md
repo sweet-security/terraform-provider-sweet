@@ -50,5 +50,5 @@ resource "sweet_api_key" "example" {
 ### Read-Only
 
 - `api_key` (String, Sensitive) Api Key
-- `created_at` (String) RFC3339 timestamp of when this key was minted (drives expiration_days rotation).
+- `created_at` (String) RFC3339 timestamp of when this key was minted (drives expiration_days rotation). Keys that predate this attribute are stamped with the time of the first apply that refreshes them.
 - `secret` (String, Sensitive) Api Secret

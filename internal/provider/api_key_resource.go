@@ -31,8 +31,8 @@ type ApiKeyResourceModel struct {
 	Secret         types.String `tfsdk:"secret"`
 	Description    types.String `tfsdk:"description"`
 	Roles          types.List   `tfsdk:"roles"`
-	ExpirationDays types.Int64  `tfsdk:"expiration_days"`
 	CreatedAt      types.String `tfsdk:"created_at"`
+	ExpirationDays types.Int64  `tfsdk:"expiration_days"`
 }
 
 func (r *ApiKeyResource) Metadata(ctx context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -71,8 +71,7 @@ func (r *ApiKeyResource) Schema(ctx context.Context, req resource.SchemaRequest,
 			},
 			"expiration_days": schema.Int64Attribute{
 				MarkdownDescription: "Rotate the key after this many days. Once the key is older than " +
-					"expiration_days, the next `terraform apply` mints a fresh key (the old key is left " +
-					"untouched, not deleted). Omit to disable rotation.",
+					"expiration_days, the next `terraform apply` mints a fresh key. By default rotation is disabled.",
 				Optional: true,
 			},
 			"created_at": schema.StringAttribute{

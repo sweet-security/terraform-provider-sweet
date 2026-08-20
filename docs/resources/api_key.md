@@ -42,11 +42,11 @@ resource "sweet_api_key" "example" {
 
 ### Optional
 
-- `expiration_days` (Number) Rotate the key after this many days. Once the key is older than expiration_days, the next `terraform apply` mints a fresh key (the old key is left untouched, not deleted). Omit to disable rotation.
+- `expiration_days` (Number) Rotate the key after this many days. Once the key is older than expiration_days, the next `terraform apply` mints a fresh key. By default rotation is disabled.
 - `roles` (List of String) Attach Roles
 
 ### Read-Only
 
 - `api_key` (String, Sensitive) Api Key
-- `created_at` (String) RFC3339 timestamp of when this key was minted (drives expiration_days rotation). Keys that predate this attribute are stamped with the time of the first apply that refreshes them.
+- `created_at` (String) timestamp of when this key was minted. Keys that predate this attribute are stamped with the time of the first apply that refreshes them.
 - `secret` (String, Sensitive) Api Secret

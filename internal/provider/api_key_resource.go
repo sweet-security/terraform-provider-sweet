@@ -75,7 +75,7 @@ func (r *ApiKeyResource) Schema(ctx context.Context, req resource.SchemaRequest,
 				Optional: true,
 			},
 			"created_at": schema.StringAttribute{
-				MarkdownDescription: "RFC3339 timestamp of when this key was minted (drives expiration_days rotation). " +
+				MarkdownDescription: "timestamp of when this key was minted. " +
 					"Keys that predate this attribute are stamped with the time of the first apply that refreshes them.",
 				Computed: true,
 				PlanModifiers: []planmodifier.String{

@@ -28,7 +28,6 @@ provider "sweet" {
 
 resource "sweet_api_key" "example" {
   description = "key for sensor installation with only ingestion permissions"
-
   expiration_days = 90
 }
 ```
